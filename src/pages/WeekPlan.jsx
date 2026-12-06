@@ -36,7 +36,7 @@ function rangeLabel(start, end) {
 }
 
 function useIsMobile() {
-  const query = '(max-width: 768px)'
+  const query = '(max-width: 1024px)'
   const [mobile, setMobile] = useState(() => window.matchMedia(query).matches)
   useEffect(() => {
     const mq = window.matchMedia(query)
