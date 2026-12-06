@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, NavLink, useLocation } from 'react-router-dom'
 import { useState } from 'react'
-import Dashboard from './pages/Dashboard'
+import WeekPlan from './pages/WeekPlan'
 import Instagram from './pages/Instagram'
 import YouTube from './pages/YouTube'
 import Podcast from './pages/Podcast'
@@ -10,7 +10,7 @@ import QuickAdd from './components/QuickAdd'
 import './App.css'
 
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: '◈' },
+  { to: '/', label: 'Plan', icon: '◈' },
   { to: '/instagram', label: 'Instagram', icon: '◉' },
   { to: '/youtube', label: 'YouTube', icon: '▶' },
   { to: '/podcast', label: 'Podcast', icon: '◎' },
@@ -92,7 +92,7 @@ function AppShell() {
   const [month, setMonth] = useState(currentMonthKey())
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
-  const titles = { '/': 'Dashboard', '/instagram': 'Instagram', '/youtube': 'YouTube', '/podcast': 'Podcast', '/todos': 'Team To-Dos', '/meeting': 'Meeting' }
+  const titles = { '/': 'Wochenplan', '/instagram': 'Instagram', '/youtube': 'YouTube', '/podcast': 'Podcast', '/todos': 'Team To-Dos', '/meeting': 'Meeting' }
 
   return (
     <div className="app-shell">
@@ -128,13 +128,13 @@ function AppShell() {
           <button className="menu-btn" onClick={() => setMenuOpen(true)}>☰</button>
           <h1>{titles[location.pathname] || 'JIM'}</h1>
           <div className="header-meta">
-            <span className="month-badge">{MONTH_LABELS[month]?.toUpperCase()}</span>
+            {location.pathname !== '/' && <span className="month-badge">{MONTH_LABELS[month]?.toUpperCase()}</span>}
             <QuickAdd />
           </div>
         </header>
         <div className="page-body">
           <Routes>
-            <Route path="/" element={<Dashboard month={month} />} />
+            <Route path="/" element={<WeekPlan />} />
             <Route path="/instagram" element={<Instagram month={month} />} />
             <Route path="/youtube" element={<YouTube month={month} />} />
             <Route path="/podcast" element={<Podcast />} />

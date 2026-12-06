@@ -1,0 +1,108 @@
+/* ── Wochenplan (Startseite) ── */
+.wp{display:flex;flex-direction:column;gap:16px;max-width:1400px}
+.wp button{font-family:inherit}
+.wp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wp-muted{color:var(--text-muted)}
+.wp-red{color:var(--red-text)}
+
+/* Toolbar */
+.wp-toolbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.wp-weeknav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wp-weeknav-label{font-size:14px;padding:0 4px}
+.wp-icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:18px;cursor:pointer}
+.wp-icon-btn:hover{background:var(--bg3)}
+.wp-pill{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:13px;cursor:pointer}
+
+.wp-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wp-seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--bg3)}
+.wp-seg button{height:36px;padding:0 14px;border:none;border-radius:9px;background:transparent;color:var(--text-muted);font-size:13px;cursor:pointer;white-space:nowrap}
+.wp-seg button.is-active{background:var(--text);color:var(--bg);font-weight:600}
+.wp-chips{display:flex;gap:6px;flex-wrap:wrap}
+.wp-chip{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-size:12px;cursor:pointer}
+.wp-chip.is-active{border-color:var(--red-text);background:rgba(233,69,96,.14);color:#F7B7C2;font-weight:600}
+.wp-person select{height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-family:inherit;font-size:13px;cursor:pointer}
+
+/* Zusammenfassung */
+.wp-summary{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--text-muted)}
+.wp-summary span{padding:8px 12px;border-radius:8px;background:var(--bg2);border:1px solid var(--border)}
+.wp-summary b{color:var(--text);font-size:15px;margin-right:2px}
+.wp-summary .is-warn{color:var(--amber-text);border-color:rgba(245,184,92,.35)}
+.wp-summary .is-warn b{color:var(--amber-text)}
+
+/* Handy-Liste */
+.wp-week{display:flex;flex-direction:column;gap:8px}
+.wp-week-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wp-week-head h2{font-family:var(--font-head);font-size:18px;font-weight:700}
+.wp-week-head span{font-size:12px;color:var(--text-muted)}
+.wp-list{display:flex;flex-direction:column;gap:6px}
+.wp-empty{font-size:13px;color:var(--text-muted);padding:12px;border-radius:12px;border:1px dashed var(--border)}
+.wp-row{display:flex;align-items:center;gap:12px;padding:8px 4px 8px 12px;border-radius:12px;background:var(--bg2);border:1px solid transparent;cursor:pointer}
+.wp-row:hover{background:var(--bg3)}
+.wp-row.is-missing{border:1px dashed rgba(245,184,92,.45)}
+.wp-row.is-missing .wp-row-title{color:var(--amber-text)}
+.wp-row.is-done .wp-row-title{text-decoration:line-through;color:var(--text-muted)}
+.wp-date{width:38px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.wp-date-day{font-size:11px;font-weight:600;color:var(--text-muted)}
+.wp-date-num{font-size:18px;font-weight:700}
+.wp-date.is-today .wp-date-day,.wp-date.is-today .wp-date-num{color:var(--red-text)}
+.wp-date.is-late .wp-date-num{color:var(--red-text)}
+.wp-row-main{flex:1;min-width:0}
+.wp-row-title{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.wp-row-meta{font-size:12px;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* Abhak-Kreis (44px Tippfläche) */
+.wp-check{width:44px;height:44px;flex-shrink:0;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.wp-check-circle{width:22px;height:22px;border-radius:11px;border:2px solid var(--border-light);display:flex;align-items:center;justify-content:center}
+.wp-check.is-done .wp-check-circle{background:var(--green);border-color:var(--green)}
+.wp-check:hover .wp-check-circle{border-color:var(--text-muted)}
+.wp-check-sm{width:28px;height:28px;margin:-4px -4px 0 0}
+.wp-check-sm .wp-check-circle{width:16px;height:16px}
+.wp-check-spacer{width:44px;flex-shrink:0}
+.wp-check-spacer-sm{display:none}
+
+/* Desktop-Kalender */
+.wp-cal-scroll{overflow-x:auto}
+.wp-cal{min-width:860px;display:flex;flex-direction:column;gap:6px}
+.wp-cal-row{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));gap:6px}
+.wp-cal-head span{font-size:12px;font-weight:600;color:var(--text-muted);padding-left:4px}
+.wp-cal-kw{font-size:12px;color:var(--text-muted);padding-top:10px}
+.wp-cell{min-height:130px;border-radius:10px;background:var(--bg2);border:1px solid var(--border);padding:8px;display:flex;flex-direction:column;gap:6px}
+.wp-cell.is-past{opacity:.6}
+.wp-cell.is-today{border-color:var(--red-text);opacity:1}
+.wp-cell-date{font-size:12px;color:var(--text-muted)}
+.wp-cell.is-today .wp-cell-date{color:var(--red-text);font-weight:600}
+.wp-card{padding:8px 8px 8px 10px;border-radius:8px;background:var(--bg3);border-left:3px solid var(--text-muted);cursor:pointer}
+.wp-card:hover{filter:brightness(1.15)}
+.wp-card-top{display:flex;gap:4px;align-items:flex-start;justify-content:space-between}
+.wp-card-title{font-size:13px;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.wp-card-meta{font-size:11px;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.wp-card.is-missing{border:1px dashed rgba(245,184,92,.45);border-left-width:3px}
+.wp-card.is-missing .wp-card-title{color:var(--amber-text)}
+.wp-card.is-done .wp-card-title{text-decoration:line-through;color:var(--text-muted)}
+.wp-accent-jim_icg{border-left-color:var(--red-text)}
+.wp-accent-ketawa{border-left-color:var(--blue-text)}
+.wp-accent-worship{border-left-color:var(--gold)}
+.wp-accent-youtube{border-left-color:var(--green-text)}
+.wp-accent-podcast{border-left-color:var(--purple-text)}
+
+.wp-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-muted)}
+.wp-legend span{display:flex;align-items:center;gap:6px}
+.wp-sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.wp-sw-jim_icg{background:var(--red-text)}.wp-sw-ketawa{background:var(--blue-text)}.wp-sw-worship{background:var(--gold)}.wp-sw-youtube{background:var(--green-text)}.wp-sw-podcast{background:var(--purple-text)}
+
+/* Aufklappbare Bereiche */
+.wp-drawers{display:flex;flex-direction:column;gap:8px}
+.wp-drawer{display:flex;flex-direction:column;gap:6px}
+.wp-drawer-head{width:100%;min-height:52px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;text-align:left}
+.wp-drawer-head:hover{background:var(--bg2)}
+
+@media (max-width: 768px){
+  .wp{gap:14px}
+  .wp-filters{flex-direction:column;align-items:stretch}
+  .wp-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row}
+  .wp-seg button{padding:0 4px}
+  .wp-person select{width:100%}
+  .wp-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wp-summary span{text-align:center}
+  .wp-weeknav{justify-content:center}
+}
