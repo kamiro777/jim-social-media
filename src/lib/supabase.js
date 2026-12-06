@@ -16,8 +16,9 @@ export const CHANNELS = [
 export const TEAM = ['Karlo', 'Bryan', 'Arella', 'Kati', 'Yola', 'Joshua Jantz', 'Josua Ua']
 
 export const FORMATS = ['Reel', 'Post', 'Carousel', 'Story', 'Audiogram', 'Livestream', 'Video']
-export const STATUSES = ['Offen', 'In Arbeit', 'Bereit', 'Gepostet']
+export const STATUSES = ['Vorschlag', 'Offen', 'In Arbeit', 'Bereit', 'Gepostet']
 export const STATUS_COLORS = {
+  'Vorschlag': '#8B5CF6',
   'Offen': '#E94560',
   'In Arbeit': '#F59E0B',
   'Bereit': '#3B82F6',

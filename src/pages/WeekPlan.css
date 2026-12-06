@@ -107,3 +107,31 @@
   .wp-summary b{font-size:22px}
   .wp-weeknav{justify-content:center}
 }
+
+/* Termine aus dem Jahresplan */
+.wp-event{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#5B3FB8;background:#EFEAFB;border:1px solid #DCD2F5;border-radius:8px;padding:4px 8px}
+.wp-cell.has-event{border-color:#CFC3F2}
+.wp-event-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 0}
+.wp-event-line span{font-size:12px;color:var(--text-muted)}
+.wp-daygroup{display:flex;flex-direction:column;gap:6px}
+.wp-daygroup:empty{display:none}
+.wp-sw-event{background:#EFEAFB;border:1px solid #8B6FDB}
+
+/* Vorschläge */
+.wp-proposals{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:var(--radius);background:#F6F3FD;border:1px solid #DCD2F5}
+.wp-proposals-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.wp-proposals-head b{display:block;font-size:15px;color:#3E2A86}
+.wp-proposals-head span{font-size:12px;color:var(--text-muted)}
+.wp-proposals-actions{display:flex;gap:8px}
+.wp-btn-dark{height:40px;padding:0 16px;border-radius:12px;border:none;background:var(--ink);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.wp-row.is-proposal{border:1px dashed #B9A7EC}
+.wp-proposal-btns{display:flex;gap:6px;flex-shrink:0;padding-right:6px}
+.wp-mini{height:36px;padding:0 12px;border-radius:10px;border:none;background:var(--ink);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.wp-mini-ghost{background:var(--surface);color:var(--text-muted);border:1px solid var(--border);width:36px;padding:0}
+.wp-row.is-proposal .wp-date-num{font-size:14px}
+.wp-show-sm{display:none}
+@media (max-width: 768px){
+  .wp-hide-sm{display:none}
+  .wp-show-sm{display:inline}
+  .wp-mini{width:40px;padding:0;font-size:16px}
+}

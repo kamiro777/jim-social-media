@@ -71,16 +71,22 @@ export async function buildMessage(supabase: ReturnType<typeof createClient>) {
   const end = addDays(start, 6)
   const startKey = keyOf(start), endKey = keyOf(end), todayKey = keyOf(today)
 
-  const [p, t, e] = await Promise.all([
+  const [p, t, e, ev] = await Promise.all([
     supabase.from('posts').select('*').neq('status', 'Gepostet'),
     supabase.from('todos').select('*').eq('done', false),
     supabase.from('podcast_episodes').select('*').neq('status', 'Gepostet'),
+    supabase.from('events').select('*').neq('status', 'verworfen'),
   ])
-  if (p.error || t.error || e.error) throw new Error(JSON.stringify(p.error || t.error || e.error))
+  if (p.error || t.error || e.error || ev.error) throw new Error(JSON.stringify(p.error || t.error || e.error || ev.error))
+
+  // Vorschläge aus dem Jahresplan erscheinen erst, wenn sie im Dashboard übernommen wurden
+  const proposals = (p.data ?? []).filter(x => x.status === 'Vorschlag').length + (t.data ?? []).filter(x => x.suggested).length
+  const weekEvents = (ev.data ?? []).filter(x => x.event_date <= endKey && (x.end_date || x.event_date) >= startKey)
+    .sort((a, b) => a.event_date.localeCompare(b.event_date))
 
   const items: Item[] = []
   let overdue = 0
-  for (const post of p.data ?? []) {
+  for (const post of (p.data ?? []).filter(x => x.status !== 'Vorschlag')) {
     if (!post.post_date) continue
     if (post.post_date < todayKey && post.post_date < startKey) { overdue++; continue }
     if (post.post_date < startKey || post.post_date > endKey) continue
@@ -91,7 +97,7 @@ export async function buildMessage(supabase: ReturnType<typeof createClient>) {
       responsible: post.responsible, missing, icon: '•',
     })
   }
-  for (const todo of t.data ?? []) {
+  for (const todo of (t.data ?? []).filter(x => !x.suggested)) {
     if (!todo.due_date) continue
     if (todo.due_date < todayKey && todo.due_date < startKey) { overdue++; continue }
     if (todo.due_date < startKey || todo.due_date > endKey) continue
@@ -106,6 +112,10 @@ export async function buildMessage(supabase: ReturnType<typeof createClient>) {
 
   const lines: string[] = []
   lines.push(`*📅 Social Media · Week ${isoWeek(start)} (${MONTHS[start.getUTCMonth()]} ${start.getUTCDate()} – ${MONTHS[end.getUTCMonth()]} ${end.getUTCDate()})*`)
+
+  if (weekEvents.length) {
+    lines.push(`🗓 *Church events:* ${weekEvents.map(x => `${esc(x.title)} (${label(fromKey(x.event_date))})`).join(' · ')}`)
+  }
 
   if (items.length === 0) {
     lines.push('', 'Nothing planned for this week yet.')
@@ -132,6 +142,7 @@ export async function buildMessage(supabase: ReturnType<typeof createClient>) {
   if (Object.keys(counts).length) notes.push(`👥 *This week:* ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(' · ')}`)
   if (missing.length) notes.push(`✏️ *Topic still missing:* ${missing.map(i => label(fromKey(i.date))).join(', ')}`)
   if (unassigned.length) notes.push(`🙋 *Not assigned yet:* ${unassigned.length} ${unassigned.length === 1 ? 'entry' : 'entries'} – who takes them?`)
+  if (proposals) notes.push(`✨ *From the church calendar:* ${proposals} ${proposals === 1 ? 'suggestion is' : 'suggestions are'} waiting in the app – please review`)
   if (overdue) notes.push(`⏰ *Overdue:* ${overdue} older ${overdue === 1 ? 'entry is' : 'entries are'} still open`)
   if (notes.length) lines.push('', ...notes)
   lines.push('', `<${APP_URL}|Open the plan →>`)

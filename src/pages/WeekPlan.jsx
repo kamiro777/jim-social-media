@@ -181,6 +181,8 @@ export default function WeekPlan() {
   const [posts, setPosts] = useState([])
   const [todos, setTodos] = useState([])
   const [episodes, setEpisodes] = useState([])
+  const [events, setEvents] = useState([])
+  const [showProposals, setShowProposals] = useState(false)
   const [loading, setLoading] = useState(true)
   const [offset, setOffset] = useState(0)
   const [platform, setPlatform] = useState('Alle')
@@ -191,14 +193,16 @@ export default function WeekPlan() {
 
   useEffect(() => {
     async function load() {
-      const [p, t, e] = await Promise.all([
+      const [p, t, e, ev] = await Promise.all([
         supabase.from('posts').select('*'),
         supabase.from('todos').select('*'),
         supabase.from('podcast_episodes').select('*'),
+        supabase.from('events').select('*').neq('status', 'verworfen'),
       ])
       setPosts(p.data || [])
       setTodos(t.data || [])
       setEpisodes(e.data || [])
+      setEvents(ev.data || [])
       setLoading(false)
     }
     load()
@@ -224,19 +228,21 @@ export default function WeekPlan() {
     ...posts.map(p => ({
       id: `post-${p.id}`, rawId: p.id, type: 'post', date: p.post_date, title: p.topic || '',
       channel_id: p.channel_id, responsible: p.responsible, format: p.format,
-      done: p.status === 'Gepostet', toggleable: true,
+      done: p.status === 'Gepostet', toggleable: p.status !== 'Vorschlag',
+      proposal: p.status === 'Vorschlag', eventId: p.event_id,
       missingTopic: PLACEHOLDER_TOPIC.test(p.topic || ''),
     })),
     ...todos.map(t => ({
       id: `todo-${t.id}`, rawId: t.id, type: 'todo', date: t.due_date, title: t.task,
       channel_id: t.channel_id, responsible: t.responsible, format: null,
-      done: !!t.done, toggleable: true, missingTopic: false,
+      done: !!t.done, toggleable: !t.suggested, missingTopic: false,
+      proposal: !!t.suggested, eventId: t.event_id,
     })),
     ...episodes.map(e => ({
       id: `ep-${e.id}`, rawId: e.id, type: 'episode', date: e.publish_date || e.record_date,
       title: `Ep ${e.episode_number || '—'} · ${e.guest}`,
       channel_id: 'podcast', responsible: e.responsible, format: e.publish_date ? 'Episode' : 'Aufnahme',
-      done: e.status === 'Gepostet', toggleable: false, missingTopic: false,
+      done: e.status === 'Gepostet', toggleable: false, missingTopic: false, proposal: false,
     })),
   ], [posts, todos, episodes])
 
@@ -263,10 +269,22 @@ export default function WeekPlan() {
     : []
   const undated = filtered.filter(i => !i.done && !i.date)
 
+  const proposals = filtered
+    .filter(i => i.proposal && (!i.date || i.date >= todayKey))
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+  const eventTitle = Object.fromEntries(events.map(ev => [ev.id, ev.title]))
+  // Termine aus dem Jahresplan pro Tag (mehrtägige an jedem Tag)
+  const eventsByDay = {}
+  for (const ev of events) {
+    let d = fromKey(ev.event_date)
+    const last = fromKey(ev.end_date || ev.event_date)
+    while (d <= last) { (eventsByDay[toKey(d)] ||= []).push(ev); d = addDays(d, 1) }
+  }
+
   const stats = {
-    planned: inWeeks.length,
+    planned: inWeeks.filter(i => !i.proposal).length,
     done: inWeeks.filter(i => i.done).length,
-    missing: inWeeks.filter(i => i.missingTopic && !i.done).length,
+    missing: inWeeks.filter(i => i.missingTopic && !i.done && !i.proposal).length,
   }
 
   const openItem = (item) => {
@@ -286,6 +304,30 @@ export default function WeekPlan() {
       const { error } = await supabase.from('todos').update({ done: nextDone }).eq('id', item.rawId)
       if (error) setTodos(ts => ts.map(t => t.id === item.rawId ? { ...t, done: item.done } : t))
     }
+  }
+
+  const acceptItem = async (item) => {
+    if (item.type === 'post') {
+      setPosts(ps => ps.map(p => p.id === item.rawId ? { ...p, status: 'Offen' } : p))
+      await supabase.from('posts').update({ status: 'Offen' }).eq('id', item.rawId)
+    } else if (item.type === 'todo') {
+      setTodos(ts => ts.map(t => t.id === item.rawId ? { ...t, suggested: false } : t))
+      await supabase.from('todos').update({ suggested: false }).eq('id', item.rawId)
+    }
+    if (item.eventId) await supabase.from('events').update({ status: 'bestätigt' }).eq('id', item.eventId)
+  }
+  const discardItem = async (item) => {
+    if (!window.confirm(`„${item.title}“ verwerfen?`)) return
+    if (item.type === 'post') {
+      setPosts(ps => ps.filter(p => p.id !== item.rawId))
+      await supabase.from('posts').delete().eq('id', item.rawId)
+    } else if (item.type === 'todo') {
+      setTodos(ts => ts.filter(t => t.id !== item.rawId))
+      await supabase.from('todos').delete().eq('id', item.rawId)
+    }
+  }
+  const acceptAll = async () => {
+    for (const item of proposals) await acceptItem(item)
   }
 
   if (loading) return <div className="empty-state"><div className="empty-icon">◈</div>Laden...</div>
@@ -375,6 +417,44 @@ export default function WeekPlan() {
     </div>
   )
 
+  const proposalBanner = proposals.length > 0 && (
+    <div className="wp-proposals">
+      <div className="wp-proposals-head">
+        <div>
+          <b>{proposals.length} {proposals.length === 1 ? 'Vorschlag' : 'Vorschläge'} aus dem Jahresplan</b>
+          <span>{[...new Set(proposals.map(p => eventTitle[p.eventId]).filter(Boolean))].join(' · ')}</span>
+        </div>
+        <div className="wp-proposals-actions">
+          <button type="button" className="wp-pill" aria-expanded={showProposals} onClick={() => setShowProposals(s => !s)}>{showProposals ? 'Zuklappen' : 'Ansehen'}</button>
+          <button type="button" className="wp-btn-dark" onClick={acceptAll}>Alle übernehmen</button>
+        </div>
+      </div>
+      {showProposals && (
+        <div className="wp-list">
+          {proposals.map(item => (
+            <div key={item.id} className="wp-row is-proposal" onClick={() => openItem(item)} role="button" tabIndex={0}>
+              <div className="wp-date">
+                {item.date ? <><span className="wp-date-day">{DAY_SHORT[(fromKey(item.date).getDay() + 6) % 7]}</span><span className="wp-date-num">{fromKey(item.date).getDate()}.{fromKey(item.date).getMonth() + 1}.</span></> : <span className="wp-date-day">—</span>}
+              </div>
+              <div className="wp-row-main">
+                <div className="wp-row-title">{item.title}</div>
+                <div className="wp-row-meta"><FormatIcon item={item} />{metaLine(item)}</div>
+              </div>
+              <div className="wp-proposal-btns" onClick={e => e.stopPropagation()}>
+                <button type="button" className="wp-mini" aria-label="Übernehmen" onClick={() => acceptItem(item)}><span className="wp-hide-sm">Übernehmen</span><span className="wp-show-sm" aria-hidden="true">✓</span></button>
+                <button type="button" className="wp-mini wp-mini-ghost" aria-label="Verwerfen" onClick={() => discardItem(item)}>✕</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+
+  const EventMarks = ({ dayKey }) => (eventsByDay[dayKey] || []).map(ev => (
+    <div key={ev.id} className="wp-event"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.4 3.2L11 4.6 8.3 7l.8 3.5L6 8.7 2.9 10.5 3.7 7 1 4.6l3.6-.4z" fill="currentColor" /></svg>{ev.title}</div>
+  ))
+
   const todaySection = todayItems.length > 0 && (
     <section className="wp-week">
       <div className="wp-week-head"><h2>Heute</h2><span>{DAY_SHORT[(today.getDay() + 6) % 7]} {today.getDate()}. {MONTH_SHORT[today.getMonth()]}</span></div>
@@ -387,18 +467,25 @@ export default function WeekPlan() {
       <div className="wp">
         {filters}
         {summary}
+        {proposalBanner}
         {todaySection}
         {weeks.map(w => {
-          const items = inWeeks.filter(i => i.date >= w.startKey && i.date <= w.endKey)
+          const items = inWeeks.filter(i => !i.proposal && i.date >= w.startKey && i.date <= w.endKey)
+          const eventDays = w.days.filter(k => eventsByDay[k])
           return (
             <section key={w.startKey} className="wp-week">
               <div className="wp-week-head">
                 <h2>{w.title}</h2>
                 <span>KW {w.kw} · {rangeLabel(w.start, w.end)}</span>
               </div>
-              {items.length === 0
+              {items.length === 0 && eventDays.length === 0
                 ? <div className="wp-empty">Nichts geplant</div>
-                : <div className="wp-list">{items.map(item => <ListRow key={item.id} item={item} onOpen={openItem} onToggle={toggleItem} todayKey={todayKey} />)}</div>}
+                : <div className="wp-list">{w.days.map(dayKey => (
+                    <div key={dayKey} className="wp-daygroup">
+                      {eventsByDay[dayKey] && <div className="wp-event-line"><EventMarks dayKey={dayKey} /><span>{DAY_SHORT[(fromKey(dayKey).getDay() + 6) % 7]} {fromKey(dayKey).getDate()}.{fromKey(dayKey).getMonth() + 1}.</span></div>}
+                      {items.filter(i => i.date === dayKey).map(item => <ListRow key={item.id} item={item} onOpen={openItem} onToggle={toggleItem} todayKey={todayKey} />)}
+                    </div>
+                  ))}</div>}
             </section>
           )
         })}
@@ -415,6 +502,7 @@ export default function WeekPlan() {
         {filters}
       </div>
       {summary}
+      {proposalBanner}
       {todaySection}
       <div className="wp-cal-scroll">
         <div className="wp-cal">
@@ -426,11 +514,12 @@ export default function WeekPlan() {
             <div key={w.startKey} className="wp-cal-row">
               <div className="wp-cal-kw">KW {w.kw}</div>
               {w.days.map(dayKey => {
-                const items = inWeeks.filter(i => i.date === dayKey)
+                const items = inWeeks.filter(i => i.date === dayKey && !i.proposal)
                 const d = fromKey(dayKey)
                 return (
-                  <div key={dayKey} className={`wp-cell ${dayKey === todayKey ? 'is-today' : ''} ${dayKey < todayKey ? 'is-past' : ''}`}>
+                  <div key={dayKey} className={`wp-cell ${dayKey === todayKey ? 'is-today' : ''} ${dayKey < todayKey ? 'is-past' : ''} ${eventsByDay[dayKey] ? 'has-event' : ''}`}>
                     <span className="wp-cell-date">{d.getDate()}{d.getDate() === 1 ? `. ${MONTH_SHORT[d.getMonth()]}` : ''}</span>
+                    <EventMarks dayKey={dayKey} />
                     {items.map(item => <CalCard key={item.id} item={item} onOpen={openItem} onToggle={toggleItem} />)}
                   </div>
                 )
@@ -445,6 +534,7 @@ export default function WeekPlan() {
         <span><i className="wp-sw wp-sw-worship" />Worship</span>
         <span><i className="wp-sw wp-sw-youtube" />YouTube</span>
         <span><i className="wp-sw wp-sw-podcast" />Podcast</span>
+        <span><i className="wp-sw wp-sw-event" />Termin aus dem Jahresplan</span>
       </div>
       {drawers}
     </div>
