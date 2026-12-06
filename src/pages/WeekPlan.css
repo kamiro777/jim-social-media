@@ -47,7 +47,7 @@
 .wp-date.is-today .wp-date-day,.wp-date.is-today .wp-date-num{color:var(--red-text)}
 .wp-date.is-late .wp-date-num{color:var(--red-text)}
 .wp-row-main{flex:1;min-width:0}
-.wp-row-title{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.wp-row-title{font-size:15px;font-weight:600;overflow-wrap:break-word;hyphens:auto}
 .wp-row-meta{font-size:12px;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
 /* Abhak-Kreis (44px Tippfläche) */
@@ -74,7 +74,7 @@
 .wp-card{padding:8px 8px 8px 10px;border-radius:8px;background:var(--bg3);border-left:3px solid var(--text-muted);cursor:pointer}
 .wp-card:hover{filter:brightness(1.15)}
 .wp-card-top{display:flex;gap:4px;align-items:flex-start;justify-content:space-between}
-.wp-card-title{font-size:13px;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.wp-card-title{font-size:13px;font-weight:600;overflow-wrap:break-word;hyphens:auto;min-width:0}
 .wp-card-meta{font-size:11px;color:var(--text-muted);margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .wp-card.is-missing{border:1px dashed rgba(245,184,92,.45);border-left-width:3px}
 .wp-card.is-missing .wp-card-title{color:var(--amber-text)}
@@ -103,6 +103,6 @@
   .wp-seg button{padding:0 4px}
   .wp-person select{width:100%}
   .wp-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .wp-summary span{text-align:center}
+  .wp-summary span{text-align:center;font-size:12px;padding:8px 4px}
   .wp-weeknav{justify-content:center}
 }

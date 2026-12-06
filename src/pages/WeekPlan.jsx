@@ -208,7 +208,8 @@ export default function WeekPlan() {
 
   const today = new Date()
   const todayKey = toKey(today)
-  const baseMonday = mondayOf(today)
+  // Sonntags ist die laufende Woche praktisch vorbei – dann beginnt der Plan mit der kommenden Woche.
+  const baseMonday = today.getDay() === 0 ? addDays(today, 1) : mondayOf(today)
 
   // Zwei Wochen ab der gewählten Woche
   const weeks = [0, 1].map(i => {
@@ -252,10 +253,14 @@ export default function WeekPlan() {
   const inWeeks = filtered
     .filter(i => i.date && i.date >= weeks[0].startKey && i.date <= weeks[1].endKey)
     .sort((a, b) => a.date.localeCompare(b.date) || a.type.localeCompare(b.type))
-  const currentWeekStartKey = toKey(baseMonday)
+  const windowStartKey = toKey(baseMonday)
   const overdue = filtered
-    .filter(i => !i.done && i.date && i.date < currentWeekStartKey)
+    .filter(i => !i.done && i.date && i.date < todayKey && i.date < windowStartKey)
     .sort((a, b) => b.date.localeCompare(a.date))
+  // Heute liegt vor dem angezeigten Zeitraum (sonntags): eigene Rubrik, damit nichts verschwindet
+  const todayItems = offset === 0 && todayKey < weeks[0].startKey
+    ? filtered.filter(i => i.date === todayKey)
+    : []
   const undated = filtered.filter(i => !i.done && !i.date)
 
   const stats = {
@@ -370,11 +375,19 @@ export default function WeekPlan() {
     </div>
   )
 
+  const todaySection = todayItems.length > 0 && (
+    <section className="wp-week">
+      <div className="wp-week-head"><h2>Heute</h2><span>{DAY_SHORT[(today.getDay() + 6) % 7]} {today.getDate()}. {MONTH_SHORT[today.getMonth()]}</span></div>
+      <div className="wp-list">{todayItems.map(item => <ListRow key={item.id} item={item} onOpen={openItem} onToggle={toggleItem} todayKey={todayKey} />)}</div>
+    </section>
+  )
+
   if (isMobile) {
     return (
       <div className="wp">
         {filters}
         {summary}
+        {todaySection}
         {weeks.map(w => {
           const items = inWeeks.filter(i => i.date >= w.startKey && i.date <= w.endKey)
           return (
@@ -402,6 +415,7 @@ export default function WeekPlan() {
         {filters}
       </div>
       {summary}
+      {todaySection}
       <div className="wp-cal-scroll">
         <div className="wp-cal">
           <div className="wp-cal-row wp-cal-head">
