@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, NavLink, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 import WeekPlan from './pages/WeekPlan'
+import Events from './pages/Events'
 import Instagram from './pages/Instagram'
 import YouTube from './pages/YouTube'
 import Podcast from './pages/Podcast'
@@ -11,6 +12,7 @@ import './App.css'
 
 const NAV = [
   { to: '/', label: 'Plan', icon: '◈' },
+  { to: '/events', label: 'Termine', icon: '★' },
   { to: '/instagram', label: 'Instagram', icon: '◉' },
   { to: '/youtube', label: 'YouTube', icon: '▶' },
   { to: '/podcast', label: 'Podcast', icon: '◎' },
@@ -44,7 +46,7 @@ const MONTH_LABELS = Object.fromEntries(MONTH_ENTRIES)
 function BottomNav() {
   return (
     <nav className="bottom-nav">
-      {NAV.map(({ to, label, icon }) => (
+      {NAV.filter(n => n.to !== '/meeting').map(({ to, label, icon }) => (
         <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `bottom-nav-item ${isActive ? 'active' : ''}`}>
           <span className="bottom-nav-icon">{icon}</span>
           <span className="bottom-nav-label">{label}</span>
@@ -92,7 +94,7 @@ function AppShell() {
   const [month, setMonth] = useState(currentMonthKey())
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
-  const titles = { '/': 'Wochenplan', '/instagram': 'Instagram', '/youtube': 'YouTube', '/podcast': 'Podcast', '/todos': 'Team To-Dos', '/meeting': 'Meeting' }
+  const titles = { '/': 'Wochenplan', '/events': 'Termine', '/instagram': 'Instagram', '/youtube': 'YouTube', '/podcast': 'Podcast', '/todos': 'Team To-Dos', '/meeting': 'Meeting' }
 
   return (
     <div className="app-shell">
@@ -106,6 +108,13 @@ function AppShell() {
               <span className="brand-mark">JIM</span>
               <button className="drawer-close" onClick={() => setMenuOpen(false)}>×</button>
             </div>
+            <nav className="sidebar-nav" style={{padding:'0 0 12px'}}>
+              {NAV.map(({ to, label, icon }) => (
+                <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenuOpen(false)} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                  <span className="nav-icon">{icon}</span><span className="nav-label">{label}</span>
+                </NavLink>
+              ))}
+            </nav>
             <div className="month-selector" style={{margin:'0 16px 12px'}}>
               <label>MONAT</label>
               <select value={month} onChange={e => { setMonth(e.target.value); setMenuOpen(false) }}>
@@ -128,13 +137,14 @@ function AppShell() {
           <button className="menu-btn" onClick={() => setMenuOpen(true)}>☰</button>
           <h1>{titles[location.pathname] || 'JIM'}</h1>
           <div className="header-meta">
-            {location.pathname !== '/' && <span className="month-badge">{MONTH_LABELS[month]?.toUpperCase()}</span>}
+            {!['/', '/events'].includes(location.pathname) && <span className="month-badge">{MONTH_LABELS[month]?.toUpperCase()}</span>}
             <QuickAdd />
           </div>
         </header>
         <div className="page-body">
           <Routes>
             <Route path="/" element={<WeekPlan />} />
+            <Route path="/events" element={<Events />} />
             <Route path="/instagram" element={<Instagram month={month} />} />
             <Route path="/youtube" element={<YouTube month={month} />} />
             <Route path="/podcast" element={<Podcast />} />

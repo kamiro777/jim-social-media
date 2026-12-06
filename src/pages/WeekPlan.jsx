@@ -452,7 +452,7 @@ export default function WeekPlan() {
   )
 
   const EventMarks = ({ dayKey }) => (eventsByDay[dayKey] || []).map(ev => (
-    <div key={ev.id} className="wp-event"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.4 3.2L11 4.6 8.3 7l.8 3.5L6 8.7 2.9 10.5 3.7 7 1 4.6l3.6-.4z" fill="currentColor" /></svg>{ev.title}</div>
+    <button type="button" key={ev.id} className="wp-event" onClick={(e) => { e.stopPropagation(); navigate('/events', { state: { eventId: ev.id } }) }}><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.4 3.2L11 4.6 8.3 7l.8 3.5L6 8.7 2.9 10.5 3.7 7 1 4.6l3.6-.4z" fill="currentColor" /></svg>{ev.title}</button>
   ))
 
   const todaySection = todayItems.length > 0 && (
